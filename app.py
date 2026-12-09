@@ -29,47 +29,92 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# Инициализиране на Session State за съхранение на игрите и любимите в реално време
+# Инициализиране на Session State за съхранение на игрите
 if "games" not in st.session_state:
     st.session_state.games = [
-        {"name": "Minecraft", "genre": "Приключенска", "image": "https://upload.wikimedia.org/wikipedia/en/5/51/Minecraft_cover.png", "link": "https://www.minecraft.net/", "favorite": False},
-        {"name": "Cyberpunk 2077", "genre": "Екшън", "image": "https://upload.wikimedia.org/wikipedia/en/9/9f/Cyberpunk_2077_box_art.jpg", "link": "https://www.cyberpunk.net/", "favorite": True},
-        {"name": "The Witcher 3", "genre": "Приключенска", "image": "https://upload.wikimedia.org/wikipedia/en/0/0c/Witcher_3_cover_art.jpg", "link": "https://www.witcher.com/", "favorite": False}
+        {
+            "name": "Minecraft", 
+            "genre": "Приключенска", 
+            "image": "https://upload.wikimedia.org/wikipedia/en/5/51/Minecraft_cover.png", 
+            "link": "https://www.minecraft.net/", 
+            "favorite": False,
+            "description": "Светът е изграден от блокове, които можеш да чупиш, поставяш и комбинираш, за да построиш всичко, което си представиш, или да оцелееш срещу чудовища през нощта."
+        },
+        {
+            "name": "Cyberpunk 2077", 
+            "genre": "Екшън", 
+            "image": "https://upload.wikimedia.org/wikipedia/en/9/9f/Cyberpunk_2077_box_art.jpg", 
+            "link": "https://www.cyberpunk.net/", 
+            "favorite": True,
+            "description": "Действието се развива в мегаполиса Найт Сити — опасен свят, обсебен от технологии, модификации на тялото и власт на корпорациите, където играеш като наемен киберпънк."
+        },
+        {
+            "name": "The Witcher 3", 
+            "genre": "Приключенска", 
+            "image": "https://upload.wikimedia.org/wikipedia/en/0/0c/Witcher_3_cover_art.jpg", 
+            "link": "https://www.witcher.com/", 
+            "favorite": False,
+            "description": "Историята проследява Гералт от Ривия — вещер и убиец на чудовища, който търси осиновената си дъщеря в огромен фентъзи свят, изпълнен с избори и последствия."
+        }
     ]
 
+# Инициализиране на състоянието за показване на описанията
+if "show_desc" not in st.session_state:
+    st.session_state.show_desc = {}
+
 st.title("⚡ NEXUS GAME VAULT ⚡")
-st.markdown("Добре дошли в кибернетичната библиотека за игри. Управлявайте колекцията си със стил.")
+st.markdown("Добре дошли в кибернетичната библиотека за игри.")
 
-# Страничен панел (Sidebar) за добавяне на нова игра
-st.sidebar.header("🛠️ Добави нова игра")
-with st.sidebar.form("add_game_form"):
-    new_name = st.text_input("Име на играта")
-    new_genre = st.selectbox("Жанр", ["Екшън", "Приключенска", "Спортна", "Симулация", "Стратегия"])
-    new_image = st.text_input("Линк към снимка (URL)")
-    new_link = st.text_input("Линк за покупка (URL)")
-    submit_button = st.form_submit_button(label="Добави в системата")
+# Страничен панел (Sidebar)
+st.sidebar.header("🛠️ Управление")
 
-    if submit_button:
-        if new_name and new_image and new_link:
-            st.session_state.games.append({
-                "name": new_name,
-                "genre": new_genre,
-                "image": new_image,
-                "link": new_link,
-                "favorite": False
-            })
-            st.sidebar.success(f"Играта '{new_name}' беше добавена успешно!")
-            st.rerun()
-        else:
-            st.sidebar.error("Моля, попълнете всички задължителни полета.")
+# 1. Форма за добавяне на нова игра в системата
+with st.sidebar.expander("➕ Добави нова игра в каталога"):
+    with st.form("add_game_form"):
+        new_name = st.text_input("Име на играта")
+        new_genre = st.selectbox("Жанр", ["Екшън", "Приключенска", "Спортна", "Симулация", "Стратегия"])
+        new_image = st.text_input("Линк към снимка (URL)")
+        new_link = st.text_input("Линк за покупка (URL)")
+        new_desc = st.text_area("За какво се разказва?")
+        submit_button = st.form_submit_button(label="Добави")
 
-# Главно меню: Разглеждане на всички игри срещу Любими
+        if submit_button:
+            if new_name and new_image and new_link:
+                st.session_state.games.append({
+                    "name": new_name,
+                    "genre": new_genre,
+                    "image": new_image,
+                    "link": new_link,
+                    "favorite": False,
+                    "description": new_desc if new_desc else "Няма добавено описание."
+                })
+                st.sidebar.success(f"'{new_name}' е добавена успешно!")
+                st.rerun()
+            else:
+                st.sidebar.error("Моля, попълнете задължителните полета.")
+
+st.sidebar.markdown("---")
+
+# 2. Поле за добавяне в любими само с написване на името
+st.sidebar.subheader("⭐ Бързо добавяне в любими")
+search_to_fav = st.sidebar.text_input("Въведи име на игра:")
+if st.sidebar.button("Маркирай като любима"):
+    found = False
+    for game in st.session_state.games:
+        if game["name"].lower() == search_to_fav.strip().lower():
+            game["favorite"] = True
+            found = True
+            st.sidebar.success(f"Играта '{game['name']}' беше добавена в любими!")
+            break
+    if not found and search_to_fav:
+        st.sidebar.error("Няма игра с такова име в колекцията.")
+
+# Главно меню: Всички игри срещу Любими
 tab1, tab2 = st.tabs(["🚀 Всички игри", "💖 Любими игри"])
 
 with tab1:
     st.subheader("Каталог с игри")
     
-    # Извеждане на игрите през цикъл for с колони
     for i, game in enumerate(st.session_state.games):
         with st.container():
             col1, col2 = st.columns([1, 3])
@@ -79,15 +124,24 @@ with tab1:
                 st.subheader(game["name"])
                 st.write(f"**Жанр:** `{game['genre']}`")
                 
-                # Бутони за линк и любими
-                btn_col1, btn_col2 = st.columns(2)
+                # Бутони за покупка, любими и Explore
+                btn_col1, btn_col2, btn_col3 = st.columns(3)
                 with btn_col1:
-                    st.link_button(f"🛒 Купи играта", game["link"])
+                    st.link_button(f"🛒 Купи", game["link"])
                 with btn_col2:
-                    fav_label = "❤️ Премахни от любими" if game["favorite"] else "🤍 Добави в любими"
+                    fav_label = "❤️ В любими" if game["favorite"] else "🤍 Добави"
                     if st.button(fav_label, key=f"fav_{i}"):
                         st.session_state.games[i]["favorite"] = not game["favorite"]
                         st.rerun()
+                with btn_col3:
+                    # Бутон Explore за разказване на играта
+                    if st.button("🔍 Explore", key=f"explore_{i}"):
+                        st.session_state.show_desc[i] = not st.session_state.show_desc.get(i, False)
+                
+                # Ако бутонът Explore е натиснат, показваме описанието
+                if st.session_state.show_desc.get(i, False):
+                    st.info(f"📖 **За какво се разказва:** {game['description']}")
+                    
         st.markdown("---")
 
 with tab2:
@@ -95,7 +149,7 @@ with tab2:
     favorites = [g for g in st.session_state.games if g["favorite"]]
     
     if not favorites:
-        st.info("Все още нямате добавени игри в любими. Кликнете на сърчицето под някоя игра в общия списък!")
+        st.info("Все още нямате добавени игри в любими.")
     else:
         for game in favorites:
             col1, col2 = st.columns([1, 3])
@@ -104,5 +158,6 @@ with tab2:
             with col2:
                 st.subheader(game["name"])
                 st.write(f"**Жанр:** `{game['genre']}`")
+                st.write(f"📖 {game['description']}")
                 st.link_button(f"🛒 Купи играта", game["link"])
             st.markdown("---")
