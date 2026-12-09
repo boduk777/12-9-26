@@ -1,47 +1,59 @@
 import streamlit as st
 
-st.title("🎮 Моята колекция от игри")
+# 2. Начални данни
+games = ["Minecraft", "FIFA", "Minecraft Dungeons", "The Sims 4", "GTA V"]
+genres = ["Приключенска", "Спортна", "Екшън", "Симулация", "Екшън"]
 
-# Масиви с информация за нови игри
-games = [
-    "Fortnite",
-    "Rocket League",
-    "Valorant",
-    "Cyberpunk 2077",
-    "Among Us"
-]
+# Задача 1. Заглавие на приложението
+st.title("Моята колекция от игри")
 
-genres = [
-    "Батъл Роял",
-    "Спортна / Екшън",
-    "Шутър",
-    "Ролева (RPG)",
-    "Парти / Социална"
-]
+# Задача 5 (частично представена тук или в края): Брой игри с цикъл for
+count = 0
+for game in games:
+    count += 1
 
-# Нови снимки с директни линкове
-images = [
-    "https://images.unsplash.com/photo-1589241062272-c0a000072dfa",
-    "https://images.unsplash.com/photo-1511512578047-dfb367046420",
-    "https://images.unsplash.com/photo-1542751371-adc38448a05e",
-    "https://images.unsplash.com/photo-1605899435973-ca2d1a8861cf",
-    "https://images.unsplash.com/photo-1612287230202-1ff1d85d1bdf"
-]
+st.write(f"Общ брой на игрите в колекцията: **{count}**")
+st.markdown("---")
 
-st.header("🕹️ Моите любими игри")
-
-col1, col2 = st.columns(2)
-
+# Задача 2. Извеждане на всички игри от масива чрез цикъл for
+st.subheader("Списък с игри и техните жанрове:")
 for i in range(len(games)):
-    if i % 2 == 0:
-        with col1:
-            st.subheader(games[i])
-            st.write("Жанр:", genres[i])
-            st.image(images[i], width=250)
-            st.divider()
+    st.write(f"- **{games[i]}** (Жанр: *{genres[i]}*)")
+
+st.markdown("---")
+
+# Задача 3. Поле за въвеждане на име на игра и бутон „Провери“
+st.subheader("Проверка за наличие на игра")
+search_game = st.text_input("Въведете име на игра за проверка:")
+
+if st.button("Провери"):
+    # Проверка дали играта съществува в масива (може и с цикъл или директно 'in')
+    found = False
+    for g in games:
+        if g.lower() == search_game.strip().lower():
+            found = true
+            break
+            
+    if found:
+        st.success("Играта е в колекцията!")
     else:
-        with col2:
-            st.subheader(games[i])
-            st.write("Жанр:", genres[i])
-            st.image(images[i], width=250)
-            st.divider()
+        st.error("Тази игра не е намерена!")
+
+st.markdown("---")
+
+# Задача 4. Падащо меню за избор на жанр и конструкция if-elif-else
+st.subheader("Изберете любим жанр:")
+# Вземаме уникалните жанрове за падащото меню
+unique_genres = ["Приключенска", "Спортна", "Екшън", "Симулация"]
+selected_genre = st.selectbox("Изберете жанр от списъка:", unique_genres)
+
+if selected_genre == "Приключенска":
+    st.info("Обичате приключения!")
+elif selected_genre == "Спортна":
+    st.info("Обичате спортни игри!")
+elif selected_genre == "Екшън":
+    st.info("Обичате динамични игри!")
+elif selected_genre == "Симулация":
+    st.info("Обичате игри, в които създавате свой свят!")
+else:
+    st.warning("Моля, изберете валиден жанр.")
