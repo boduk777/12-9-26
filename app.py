@@ -63,13 +63,20 @@ if "games" not in st.session_state:
         }
     ]
 
+# Сигурна проверка за стари игри в сесията, които нямат rating или description
+for game in st.session_state.games:
+    if "rating" not in game:
+        game["rating"] = 5
+    if "description" not in game:
+        game["description"] = "Няма добавено описание."
+
 if "show_desc" not in st.session_state:
     st.session_state.show_desc = {}
 
 st.title("⚡ NEXUS GAME VAULT ⚡")
 st.markdown("Добре дошли в кибернетичната библиотека за игри.")
 
-# --- НОВО: Статистика най-отгоре ---
+# Статистика най-отгоре
 total_games = len(st.session_state.games)
 fav_count = sum(1 for g in st.session_state.games if g["favorite"])
 avg_rating = round(sum(g["rating"] for g in st.session_state.games) / total_games, 1) if total_games > 0 else 0
@@ -90,7 +97,7 @@ with st.sidebar.expander("➕ Добави нова игра в каталога
         new_image = st.text_input("Линк към снимка (URL)")
         new_link = st.text_input("Линк за покупка (URL)")
         new_rating = st.slider("Твоята оценка", 1, 5, 5)
-        new_desc = st.text_area("За какво се разказва?")
+        new_desc = st.text_area("За какво се разказva?")
         submit_button = st.form_submit_button(label="Добави")
 
         if submit_button:
@@ -128,7 +135,6 @@ if st.sidebar.button("Маркирай като любима"):
 tab1, tab2 = st.tabs(["🚀 Всички игри", "💖 Любими игри"])
 
 with tab1:
-    # --- НОВО: Търсачка и филтър по жанр ---
     filter_col1, filter_col2 = st.columns([2, 1])
     with filter_col1:
         search_query = st.text_input("🔍 Търси игра по име...", "")
@@ -138,7 +144,6 @@ with tab1:
     st.markdown("---")
 
     for i, game in enumerate(st.session_state.games):
-        # Проверка за търсачката и филтъра
         matches_search = search_query.lower() in game["name"].lower()
         matches_genre = (genre_filter == "Всички") or (game["genre"] == genre_filter)
 
@@ -151,7 +156,6 @@ with tab1:
                     st.subheader(f"{game['name']} {'⭐' * game['rating']}")
                     st.write(f"**Жанр:** `{game['genre']}`")
 
-                    # --- НОВО: Промяна на рейтинг на живо ---
                     new_r = st.select_slider(
                         "Оцени играта:",
                         options=[1, 2, 3, 4, 5],
@@ -162,7 +166,6 @@ with tab1:
                         st.session_state.games[i]["rating"] = new_r
                         st.rerun()
 
-                    # Бутони за действие
                     btn_col1, btn_col2, btn_col3, btn_col4 = st.columns(4)
                     with btn_col1:
                         st.link_button("🛒 Купи", game["link"])
@@ -175,7 +178,6 @@ with tab1:
                         if st.button("🔍 Explore", key=f"explore_{i}"):
                             st.session_state.show_desc[i] = not st.session_state.show_desc.get(i, False)
                     with btn_col4:
-                        # --- НОВО: Бутон за изтриване ---
                         if st.button("🗑️ Изтрий", key=f"del_{i}"):
                             st.session_state.games.pop(i)
                             st.rerun()
