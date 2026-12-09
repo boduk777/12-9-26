@@ -24,9 +24,9 @@ genres = [
 ]
 
 images = [
-    "https://upload.wikimedia.org/wikipedia/en/5/51/Minecraft_cover.png",
+    "https://www.theguardian.com/technology/2014/sep/15/minecraft-mojang-microsoft#img-1",
     "https://upload.wikimedia.org/wikipedia/en/a/a6/FIFA_23_Cover.jpg",
-    "https://upload.wikimedia.org/wikipedia/en/2/23/Minecraft_Dungeons_cover_art.jpg",
+    "https://www.minecraft.net/content/dam/minecraftnet/games/dungeons/key-art/Dungeons-PMP_Hero-Art_ParallaxB_1920x1080.jpg",
     "https://upload.wikimedia.org/wikipedia/en/7/7f/Sims4_Rebrand.png",
     "https://upload.wikimedia.org/wikipedia/en/a/a5/Grand_Theft_Auto_V.png"
 ]
