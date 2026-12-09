@@ -56,4 +56,66 @@ games_per_page = 3
 total_pages = (len(games) + games_per_page - 1) // games_per_page
 
 # Избор на страница чрез падащо меню
-page_options = [f"Страница {i+1}"
+page_options = [f"Страница {i+1}" for i in range(total_pages)]
+selected_page = st.selectbox("Изберете страница:", page_options)
+
+# Намираме индекса на избраната страница
+page_index = page_options.index(selected_page)
+
+# Изчисляваме кои игри да се покажат за тази страница
+start_idx = page_index * games_per_page
+end_idx = min(start_idx + games_per_page, len(games))
+
+st.write(f"Показване на игри от {start_idx + 1} до {end_idx}:")
+st.markdown("---")
+
+# Извеждане на игрите за текущата страница чрез цикъл for
+for i in range(start_idx, end_idx):
+    col1, col2 = st.columns([1, 3])
+    
+    with col1:
+        st.image(images[i], width=120)
+        
+    with col2:
+        st.write(f"### {games[i]}")
+        st.write(f"Жанр: *{genres[i]}*")
+        # Линк (бутон) за купуване на играта
+        st.link_button(f"Купи {games[i]}", buy_links[i])
+        
+    st.markdown("---")
+
+# Проверка за наличие на игра
+st.subheader("Проверка за наличие на игра")
+search_game = st.text_input("Въведете име на игра за проверка:")
+
+if st.button("Провери"):
+    found = False
+    for g in games:
+        if g.lower() == search_game.strip().lower():
+            found = True
+            break
+            
+    if found:
+        st.success("Играта е в колекцията!")
+    else:
+        st.error("Тази игра не е намерена!")
+
+st.markdown("---")
+
+# Падащо меню за избор на жанр
+st.subheader("Изберете любим жанр:")
+unique_genres = ["Приключенска", "Спортна", "Екшън", "Симулация", "Стратегия"]
+selected_genre = st.selectbox("Изберете жанр от списъка:", unique_genres)
+
+if selected_genre == "Приключенска":
+    st.info("Обичате приключения!")
+elif selected_genre == "Спортна":
+    st.info("Обичате спортни игри!")
+elif selected_genre == "Екшън":
+    st.info("Обичате динамични игри!")
+elif selected_genre == "Симулация":
+    st.info("Обичате игри, в които създавате свой свят!")
+elif selected_genre == "Стратегия":
+    st.info("Обичате стратегически игри!")
+else:
+    st.warning("Моля, изберете валиден жанр.")
