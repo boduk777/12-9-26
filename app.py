@@ -1,121 +1,138 @@
 import streamlit as st
+import chess
+import chess.svg
+import random
+import base64
 
-# 1. Разширени начални данни
-games = [
-    "Minecraft", "FIFA", "Minecraft Dungeons", 
-    "The Sims 4", "GTA V", "Cyberpunk 2077", 
-    "The Witcher 3", "Among Us", "Roblox"
-]
+st.set_page_config(page_title="Шах с хитър бот", layout="centered")
+st.title("♟️ Шах срещу бот (с режим за нелегални ходове)")
 
-genres = [
-    "Приключенска", "Спортна", "Екшън", 
-    "Симулация", "Екшън", "Екшън", 
-    "Приключенска", "Стратегия", "Симулация"
-]
+# Инициализиране на състоянието на играта
+if "board" not in st.session_state:
+    st.session_state.board = chess.Board()
+if "bot_message" not in st.session_state:
+    st.session_state.bot_message = "Твой ред е! Ти си с белите фигури."
+if "cheat_count" not in st.session_state:
+    st.session_state.cheat_count = 0
 
-images = [
-    "https://upload.wikimedia.org/wikipedia/en/5/51/Minecraft_cover.png",
-    "https://upload.wikimedia.org/wikipedia/en/a/a6/FIFA_23_Cover.jpg",
-    "https://upload.wikimedia.org/wikipedia/en/2/23/Minecraft_Dungeons_cover_art.jpg",
-    "https://upload.wikimedia.org/wikipedia/en/7/7f/Sims4_Rebrand.png",
-    "https://upload.wikimedia.org/wikipedia/en/a/a5/Grand_Theft_Auto_V.png",
-    "https://upload.wikimedia.org/wikipedia/en/9/9f/Cyberpunk_2077_box_art.jpg",
-    "https://upload.wikimedia.org/wikipedia/en/0/0c/Witcher_3_cover_art.jpg",
-    "https://upload.wikimedia.org/wikipedia/en/a/a9/Among_Us_cover_art.png",
-    "https://upload.wikimedia.org/wikipedia/en/9/93/Roblox_Logo_2022.jpg"
-]
+# Функция за визуализиране на дъската като SVG изображение
+def render_board(board):
+    svg = chess.svg.board(board=board, size=420)
+    b64 = base64.b64encode(svg.encode("utf-8")).decode("utf-8")
+    html = f'<div style="text-align: center;"><img src="data:image/svg+xml;base64,{b64}"/></div>'
+    st.markdown(html, unsafe_allow_html=True)
 
-# Линкове за покупка на игрите
-buy_links = [
-    "https://www.minecraft.net/",
-    "https://www.ea.com/games/ea-sports-fc",
-    "https://www.minecraft.net/en-us/about-dungeons",
-    "https://www.ea.com/games/the-sims/the-sims-4",
-    "https://www.rockstargames.com/gta-v",
-    "https://www.cyberpunk.net/",
-    "https://www.witcher.com/",
-    "https://innersloth.com/game/among-us/",
-    "https://www.roblox.com/"
-]
+# Функция за нелегален ход на бота
+def make_illegal_move(board):
+    black_squares = [
+        sq for sq, piece in board.piece_map().items()
+        if piece.color == chess.BLACK and piece.piece_type != chess.KING
+    ]
+    if not black_squares:
+        return False
 
-st.title("Моята колекция от игри")
+    # Избираме произволна черна фигура (без царя) и празно или заето от белите поле
+    from_sq = random.choice(black_squares)
+    possible_targets = [
+        sq for sq in chess.SQUARES
+        if sq != from_sq and (
+            board.piece_at(sq) is None or
+            (board.piece_at(sq).color == chess.WHITE and board.piece_at(sq).piece_type != chess.KING)
+        )
+    ]
 
-# Брой игри чрез цикъл for
-count = 0
-for game in games:
-    count += 1
+    if not possible_targets:
+        return False
 
-st.write(f"Общ брой на игрите в колекцията: **{count}**")
-st.markdown("---")
-
-# --- ЗАДАЧА: Разлистване на страници ---
-st.subheader("Разглеждане по страници")
-
-# Определяме колко игри да се показват на една страница
-games_per_page = 3
-total_pages = (len(games) + games_per_page - 1) // games_per_page
-
-# Избор на страница чрез падащо меню
-page_options = [f"Страница {i+1}" for i in range(total_pages)]
-selected_page = st.selectbox("Изберете страница:", page_options)
-
-# Намираме индекса на избраната страница
-page_index = page_options.index(selected_page)
-
-# Изчисляваме кои игри да се покажат за тази страница
-start_idx = page_index * games_per_page
-end_idx = min(start_idx + games_per_page, len(games))
-
-st.write(f"Показване на игри от {start_idx + 1} до {end_idx}:")
-st.markdown("---")
-
-# Извеждане на игрите за текущата страница чрез цикъл for
-for i in range(start_idx, end_idx):
-    col1, col2 = st.columns([1, 3])
+    to_sq = random.choice(possible_targets)
+    piece = board.remove_piece_at(from_sq)
     
-    with col1:
-        st.image(images[i], width=120)
-        
-    with col2:
-        st.write(f"### {games[i]}")
-        st.write(f"Жанр: *{genres[i]}*")
-        # Линк (бутон) за купуване на играта
-        st.link_button(f"Купи {games[i]}", buy_links[i])
-        
-    st.markdown("---")
-
-# Проверка за наличие на игра
-st.subheader("Проверка за наличие на игра")
-search_game = st.text_input("Въведете име на игра за проверка:")
-
-if st.button("Провери"):
-    found = False
-    for g in games:
-        if g.lower() == search_game.strip().lower():
-            found = True
-            break
-            
-    if found:
-        st.success("Играта е в колекцията!")
+    # Понякога ботът директно промотира фигурата в царица!
+    if piece.piece_type == chess.PAWN and random.random() < 0.4:
+        piece = chess.Piece(chess.QUEEN, chess.BLACK)
+        cheat_desc = f"Ботът телепортира пешка от {chess.square_name(from_sq)} на {chess.square_name(to_sq)} и я превърна в Царица!"
     else:
-        st.error("Тази игра не е намерена!")
+        cheat_desc = f"Ботът направи нелегален ход: премести {piece.symbol().upper()} от {chess.square_name(from_sq)} директно на {chess.square_name(to_sq)}!"
 
+    board.set_piece_at(to_sq, piece)
+    # Сменяме реда обратно на белите
+    board.turn = chess.WHITE
+    st.session_state.cheat_count += 1
+    st.session_state.bot_message = f"🚨 ИЗМАМА! {cheat_desc}"
+    return True
+
+# Функция за ход на бота
+def bot_turn(allow_illegal):
+    board = st.session_state.board
+    if board.is_game_over():
+        return
+
+    # 40% шанс ботът да направи нелегален ход, ако бутонът е включен
+    if allow_illegal and random.random() < 0.40:
+        if make_illegal_move(board):
+            return
+
+    # Нормален легален ход
+    legal_moves = list(board.legal_moves)
+    if legal_moves:
+        # Предпочита взимане на фигура, ако има такава възможност
+        captures = [m for m in legal_moves if board.is_capture(m)]
+        move = random.choice(captures) if captures else random.choice(legal_moves)
+        move_san = board.san(move)
+        board.push(move)
+        st.session_state.bot_message = f"🤖 Ботът изигра легален ход: **{move_san}**"
+
+# Контролен панел над дъската
+col_top1, col_top2 = st.columns([2, 1])
+with col_top1:
+    allow_illegal = st.toggle("😈 Разреши на бота нелегални ходове", value=True)
+with col_top2:
+    if st.button("🔄 Нова игра"):
+        st.session_state.board = chess.Board()
+        st.session_state.bot_message = "Нова игра! Ти си с белите фигури."
+        st.session_state.cheat_count = 0
+        st.rerun()
+
+# Показване на съобщението от бота и броя измами
+if "ИЗМАМА" in st.session_state.bot_message:
+    st.error(st.session_state.bot_message)
+else:
+    st.info(st.session_state.bot_message)
+
+if st.session_state.cheat_count > 0:
+    st.caption(f"Брой нелегални ходове от бота досега: **{st.session_state.cheat_count}**")
+
+# Визуализация на дъската
+render_board(st.session_state.board)
 st.markdown("---")
 
-# Падащо меню за избор на жанр
-st.subheader("Изберете любим жанр:")
-unique_genres = ["Приключенска", "Спортна", "Екшън", "Симулация", "Стратегия"]
-selected_genre = st.selectbox("Изберете жанр от списъка:", unique_genres)
-
-if selected_genre == "Приключенска":
-    st.info("Обичате приключения!")
-elif selected_genre == "Спортна":
-    st.info("Обичате спортни игри!")
-elif selected_genre == "Екшън":
-    st.info("Обичате динамични игри!")
-elif selected_genre == "Симулация":
-    st.info("Обичате игри, в които създавате свой свят!")
-elif selected_genre == "Стратегия":
-    st.info("Обичате стратегически игри!")
+# Проверка за край на играта
+board = st.session_state.board
+if board.is_checkmate():
+    winner = "Черните (Ботът)" if board.turn == chess.WHITE else "Белите (Ти)"
+    st.success(f"🏆 Шах и мат! Победител: **{winner}**!")
+elif board.is_stalemate() or board.is_insufficient_material():
+    st.warning("🤝 Реми!")
 else:
-    st.warning("Моля, изберете валиден жанр.")
+    # Форма за въвеждане на ход от играча
+    st.subheader("Твоят ход (Бели)")
+    legal_moves_list = [board.san(m) for m in board.legal_moves]
+    
+    col_move1, col_move2 = st.columns([2, 1])
+    with col_move1:
+        selected_move = st.selectbox(
+            "Избери легален ход:",
+            legal_moves_list,
+            help="Можеш да избереш ход от списъка в стандартна шахматна нотация (напр. e4, Nf3)."
+        )
+    with col_move2:
+        st.write("")
+        st.write("")
+        if st.button("▶️ Изиграй хода", use_container_width=True):
+            move = board.parse_san(selected_move)
+            board.push(move)
+            
+            # Ако играта не е свършила, веднага идва ред на бота
+            if not board.is_game_over():
+                bot_turn(allow_illegal)
+            st.rerun()
